@@ -10,9 +10,16 @@ int64_t TodoList::Add(std::string text, std::string category) {
   return next_id_++;
 }
 
+void TodoList::Restore(std::string text, std::string category, int64_t id) {
+  ListItem list_item{.id = id, .text = text, .category = category};
+  items_.push_back(list_item);
+  next_id_ = id + 1;
+}
+
 bool TodoList::MarkDone(int64_t id) {
   for (auto& item : items_) {
     if (item.id == id) {
+      if (item.done) return false;
       item.done = true;
       return true;
     }
