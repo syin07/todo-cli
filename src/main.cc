@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -23,7 +24,12 @@ int main(int argc, char* argv[]) {
     return 1;
   }
 
-  Log log("todo.log");
+  const char* home = std::getenv("HOME");
+  if (home == nullptr) {
+    std::cerr << "HOME is not set\n";
+    return 1;
+  }
+  Log log(std::string(home) + "/.todo.log");
   std::optional<TodoList> load_result = Load(log);
   if (!load_result) {
     std::cerr << "loading from log failed\n";
