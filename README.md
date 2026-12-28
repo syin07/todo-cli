@@ -48,6 +48,6 @@ ln -s "$PWD/build/todo" ~/.local/bin/todo
 
 ## Work in progress
 
-- [ ] Clear function
+- [X] Clear function
 - [ ] Nested printing with tree ascii characters
 - [ ] Undo
