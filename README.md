@@ -49,5 +49,6 @@ ln -s "$PWD/build/todo" ~/.local/bin/todo
 ## Work in progress
 
 - [X] Clear function
-- [ ] Nested printing with tree ascii characters
+- [X] Nested printing with tree ascii characters with max depth 1
+- [ ] Nested printing with tree ascii characters (need to rewrite all todo_list.cc functions as recursive to support arbitrary depth nesting)
 - [ ] Undo

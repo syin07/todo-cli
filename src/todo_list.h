@@ -10,12 +10,15 @@ struct ListItem {
   std::string text;
   std::string category;
   bool done{false};
+  std::vector<ListItem> subitems;
 };
 
 class TodoList {
  public:
-  int64_t Add(std::string text, std::string category);
-  void Restore(std::string text, std::string category, int64_t id);
+  int64_t Add(std::string text, std::string category,
+              std::optional<int64_t> parent_id);
+  void Restore(std::string text, std::string category, int64_t id,
+               std::optional<int64_t> parent_id);
   bool MarkDone(int64_t id);
   void clear();
   const std::vector<ListItem>& items() const { return items_; }

@@ -44,12 +44,11 @@ std::optional<TodoList> Load(Log log) {
         return std::nullopt;
       }
       const std::string& category = fields[2];
-      std::string text{};
-      for (size_t i = 3; i < fields.size(); i++) {
-        text += fields[i] + ((i < fields.size() - 1) ? " " : "");
-      }
+      std::string text{fields[3]};
+      std::optional<int64_t> parent_id = ParseId(fields[4]);
+      if (parent_id == 0) parent_id = std::nullopt;
 
-      list.Restore(text, category, id.value());
+      list.Restore(text, category, id.value(), parent_id);
     } else if (fields[0] == "done") {
       if (fields.size() != 2) {
         return std::nullopt;
