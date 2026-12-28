@@ -8,26 +8,24 @@ I built this to learn C++, coming from Java, and as a warm-up for writing a smal
 
 ```console
 $ todo add "buy milk" --category home
-Added item 1
+Added item
 $ todo add "finish calculus homework" --category school
-Added item 2
+Added item
 $ todo add "call grandma"
-Added item 3
+Added item
 $ todo done 1
 Marked item 1 as done
+$ todo add "finish problems 1-5" --category school --parent 2
 $ todo list
-1. [X] buy milk (home)
-2. [ ] finish calculus homework (school)
-3. [ ] call grandma
-```
-
-The log is plain tab-separated text, stored in `~/.todo.log`:
-
-```
-add	1	home	buy milk
-add	2	school	finish calculus homework
-add	3		call grandma
-done	1
+1 ┌─ [X] buy milk (home)
+2 ├─ [ ] finish calculus homework (school)
+3 │   ── [ ] finish problems 1-5
+4 └─ [ ] call grandma
+$todo clear
+$todo list
+1 ┌─ [ ] finish calculus homework (school)
+2 │   ── [ ] finish problems 1-5
+3 └─ [ ] call grandma
 ```
 
 ## Setup
