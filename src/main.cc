@@ -10,8 +10,7 @@
 
 void PrintItems(const std::vector<ListItem>& items) {
   for (const auto& item : items) {
-    std::cout << item.id << ". [" << (item.done ? "X" : " ") << "] "
-              << item.text
+    std::cout << item.id << " [" << (item.done ? "X" : " ") << "] " << item.text
               << (!item.category.empty() ? (" (" + item.category + ")") : "")
               << "\n";
   }
@@ -65,14 +64,7 @@ int main(int argc, char* argv[]) {
     }
 
     int64_t id = todo_list.Add(text, category);
-    std::vector<std::string> fields;
-    fields.push_back("add");
-    fields.push_back(std::to_string(id));
-    fields.push_back(category);
-    fields.push_back(text);
-    if (Write(log, fields)) {
-      std::cout << "Added item " << id << "\n";
-    }
+    std::cout << "Added item " << id << '\n';
   } else if (args[0] == "done") {
     if (args.size() != 2) {
       std::cerr << "usage: done [id]\n";
@@ -87,9 +79,7 @@ int main(int argc, char* argv[]) {
 
     int64_t id = parse_result.value();
     if (todo_list.MarkDone(id)) {
-      if (Write(log, args)) {
-        std::cout << "Marked item " << id << " as done\n";
-      }
+      std::cout << "Marked item " << id << " as done\n";
     } else {
       std::cerr << "no unfinished item with id " << id << "\n";
       return 1;
@@ -97,9 +87,27 @@ int main(int argc, char* argv[]) {
 
   } else if (args[0] == "list") {
     PrintItems(todo_list.items());
+  } else if (args[0] == "clear") {
+    todo_list.clear();
   } else {
     std::cerr << "unknown command: '" << args[0] << "'\n";
     return 1;
+  }
+
+  std::filesystem::remove(std::string(home) + "/.todo.log");
+  int i = 1;
+  for (ListItem l : todo_list.items()) {
+    std::vector<std::string> fields;
+    fields.push_back("add");
+    std::string id = std::to_string(i);
+    fields.push_back(id);
+    fields.push_back(l.category);
+    fields.push_back(l.text);
+    Write(log, fields);
+    if (l.done) {
+      Write(log, {"done", id});
+    }
+    i++;
   }
 
   return 0;

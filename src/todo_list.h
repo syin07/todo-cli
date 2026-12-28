@@ -17,6 +17,7 @@ class TodoList {
   int64_t Add(std::string text, std::string category);
   void Restore(std::string text, std::string category, int64_t id);
   bool MarkDone(int64_t id);
+  void clear();
   const std::vector<ListItem>& items() const { return items_; }
 
  private:

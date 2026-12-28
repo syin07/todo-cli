@@ -16,6 +16,10 @@ void TodoList::Restore(std::string text, std::string category, int64_t id) {
   next_id_ = id + 1;
 }
 
+void TodoList::clear() {
+  std::erase_if(items_, [](ListItem l) { return l.done; });
+}
+
 bool TodoList::MarkDone(int64_t id) {
   for (auto& item : items_) {
     if (item.id == id) {
