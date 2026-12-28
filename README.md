@@ -21,8 +21,8 @@ $ todo list
 2 ├─ [ ] finish calculus homework (school)
 3 │   ── [ ] finish problems 1-5
 4 └─ [ ] call grandma
-$todo clear
-$todo list
+$ todo clear
+$ todo list
 1 ┌─ [ ] finish calculus homework (school)
 2 │   ── [ ] finish problems 1-5
 3 └─ [ ] call grandma
