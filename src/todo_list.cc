@@ -4,55 +4,69 @@
 #include <string>
 #include <vector>
 
-int64_t TodoList::Add(std::string text, std::string category,
-                      std::optional<int64_t> parent_id) {
-  ListItem list_item{.id = next_id_, .text = text, .category = category};
-  if (!parent_id)
-    items_.push_back(list_item);
-  else {
-    for (ListItem& li : items_) {
-      if (li.id == parent_id.value()) {
-        li.subitems.push_back(list_item);
-      }
-    }
+void ListItem::Add(std::string text, int64_t parent_id, int64_t id) {
+  if (parent_id == id_) {
+    subitems_.emplace_back(ListItem(id, text));
+    return;
   }
-  return next_id_++;
-}
-
-void TodoList::Restore(std::string text, std::string category, int64_t id,
-                       std::optional<int64_t> parent_id) {
-  ListItem list_item{.id = id, .text = text, .category = category};
-  if (!parent_id)
-    items_.push_back(list_item);
-  else {
-    for (ListItem& li : items_) {
-      if (li.id == parent_id.value()) {
-        li.subitems.push_back(list_item);
-      }
-    }
-  }
-  next_id_ = id + 1;
-}
-
-void TodoList::clear() {
-  std::erase_if(items_, [](ListItem l) { return l.done; });
-  for (auto& item : items_) {
-    std::erase_if(item.subitems, [](ListItem l) { return l.done; });
+  for (ListItem& item : subitems_) {
+    item.Add(text, parent_id, id);
   }
 }
 
-bool TodoList::MarkDone(int64_t id) {
-  for (auto& item : items_) {
-    if (item.id == id) {
-      if (item.done) return false;
-      item.done = true;
-      return true;
-    }
-    for (auto& subitem : item.subitems) {
-      if (subitem.done) return false;
-      subitem.done = true;
+bool ListItem::MarkDone(int64_t id) {
+  if (id == id_) {
+    done_ = true;
+    return true;
+  }
+  bool found;
+  for (ListItem& item : subitems_) {
+    found = item.MarkDone(id);
+    if (found) {
       return true;
     }
   }
   return false;
+}
+void ListItem::clear() {
+  std::erase_if(subitems_, [](ListItem l) { return l.done(); });
+  for (ListItem& item : subitems_) {
+    item.clear();
+  }
+}
+int64_t TodoList::Add(std::string text, std::optional<int64_t> parent_id) {
+  if (!parent_id) {
+    items_.push_back(ListItem(next_id_, text));
+  } else {
+    for (ListItem& item : items_) {
+      item.Add(text, parent_id.value(), next_id_);
+    }
+  }
+  return next_id_++;
+}
+void TodoList::Restore(std::string text, int64_t id,
+                       std::optional<int64_t> parent_id) {
+  if (!parent_id) {
+    items_.push_back(ListItem(id, text));
+  } else {
+    for (ListItem& item : items_) {
+      item.Add(text, parent_id.value(), id);
+    }
+  }
+}
+bool TodoList::MarkDone(int64_t id) {
+  bool found;
+  for (ListItem& item : items_) {
+    found = item.MarkDone(id);
+    if (found) {
+      return true;
+    }
+  }
+  return false;
+}
+void TodoList::clear() {
+  std::erase_if(items_, [](ListItem l) { return l.done(); });
+  for (ListItem& item : items_) {
+    item.clear();
+  }
 }

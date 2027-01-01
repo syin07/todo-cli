@@ -8,28 +8,31 @@
 #include "todo_list.h"
 #include "todo_log.h"
 
-int WriteToLog(Log log, const std::vector<ListItem>& items, size_t pos = 1,
-               int64_t parent_id = 0) {
-  for (const ListItem& l : items) {
+int WriteToLog(Log log, std::vector<ListItem>& list_items,
+               int64_t parent_id = 0, int pos = 1) {
+  for (ListItem& item : list_items) {
     std::vector<std::string> fields;
     fields.push_back("add");
     fields.push_back(std::to_string(pos));
-    fields.push_back(l.category);
-    fields.push_back(l.text);
+    fields.push_back(item.text());
     fields.push_back(std::to_string(parent_id));
     Write(log, fields);
-    if (l.done) {
+    if (item.done()) {
       Write(log, {"done", std::to_string(pos)});
     }
-    pos = WriteToLog(log, l.subitems, pos + 1, pos);
+    if (!item.items().empty()) {
+      pos = WriteToLog(log, item.items(), pos, pos + 1);
+    } else {
+      pos++;
+    }
   }
   return pos;
 }
 
-void PrintItems(const std::vector<ListItem>& items, std::string indent = "") {
+void PrintItems(std::vector<ListItem>& items, std::string indent = "") {
   size_t pos = 1;
-  for (const auto& item : items) {
-    std::cout << item.id << " ";
+  for (auto& item : items) {
+    std::cout << item.id() << " ";
     std::cout << indent;
 
     if (pos == 1) {  // first one
@@ -41,12 +44,11 @@ void PrintItems(const std::vector<ListItem>& items, std::string indent = "") {
     }  // middle
     std::cout << "\u2500";
 
-    std::cout << " [" << (item.done ? "X" : " ") << "] " << item.text
-              << (!item.category.empty() ? (" (" + item.category + ")") : "")
+    std::cout << " [" << (item.done() ? "X" : " ") << "] " << item.text()
               << "\n";
-    if (item.subitems.size()) {
+    if (!item.items().empty()) {
       std::string ind{pos == items.size() ? "    " : "\u2502   "};
-      PrintItems(item.subitems, indent + ind);
+      PrintItems(item.items(), indent + ind);
     }
     pos++;
   }
@@ -56,7 +58,7 @@ int main(int argc, char* argv[]) {
   std::vector<std::string> args(argv + 1, argv + argc);
 
   if (args.empty()) {
-    std::cerr << "usage: todo add <text> [--category name]\n";
+    std::cerr << "usage: todo add <text> [-p id]\n";
     return 1;
   }
 
@@ -74,15 +76,9 @@ int main(int argc, char* argv[]) {
   TodoList todo_list = load_result.value();
 
   if (args[0] == "add") {
-    if (args.size() == 6) {
-      if (args[4] != "--parent") {
-        std::cerr << "expected [--parent] but got '" << args[4] << "'" << "\n";
-        return 1;
-      }
-    } else if (args.size() == 4) {
-      if (args[2] != "--category") {
-        std::cerr << "expected [--category] but got '" << args[2] << "'"
-                  << "\n";
+    if (args.size() == 4) {
+      if (args[2] != "-p") {
+        std::cerr << "expected [-p] but got '" << args[2] << "'" << "\n";
         return 1;
       }
     } else if (args.size() != 2) {
@@ -95,17 +91,14 @@ int main(int argc, char* argv[]) {
     }
 
     const std::string& text = args[1];
-    std::string category{args.size() == 4 ? args[3] : ""};
-    std::optional<int64_t> parent_id{args.size() == 6 ? ParseId(args[5])
+    std::optional<int64_t> parent_id{args.size() == 4 ? ParseId(args[3])
                                                       : std::nullopt};
     if (text.find("\n") != std::string::npos ||
-        category.find("\n") != std::string::npos ||
-        text.find("\t") != std::string::npos ||
-        category.find("\t") != std::string::npos) {
+        text.find("\t") != std::string::npos) {
       std::cerr << "arguments may not contain a new-line character\n";
       return 1;
     }
-    todo_list.Add(text, category, parent_id);
+    todo_list.Add(text, parent_id);
     std::cout << "Added item" << '\n';
   } else if (args[0] == "done") {
     if (args.size() != 2) {

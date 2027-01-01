@@ -5,23 +5,32 @@
 #include <string>
 #include <vector>
 
-struct ListItem {
-  int64_t id;
-  std::string text;
-  std::string category;
-  bool done{false};
-  std::vector<ListItem> subitems;
+class ListItem {
+ public:
+  ListItem(int64_t id, std::string text) : id_(id), text_(text), done_(false) {}
+  void Add(std::string text, int64_t parent_id, int64_t id);
+  bool MarkDone(int64_t id);
+  void clear();
+
+  std::string text() { return text_; }
+  int64_t id() { return id_; }
+  bool done() { return done_; }
+  std::vector<ListItem>& items() { return subitems_; }
+
+ private:
+  int64_t id_;
+  std::string text_;
+  bool done_;
+  std::vector<ListItem> subitems_;
 };
 
 class TodoList {
  public:
-  int64_t Add(std::string text, std::string category,
-              std::optional<int64_t> parent_id);
-  void Restore(std::string text, std::string category, int64_t id,
-               std::optional<int64_t> parent_id);
+  int64_t Add(std::string text, std::optional<int64_t> parent_id);
+  void Restore(std::string text, int64_t id, std::optional<int64_t> parent_id);
   bool MarkDone(int64_t id);
   void clear();
-  const std::vector<ListItem>& items() const { return items_; }
+  std::vector<ListItem>& items() { return items_; }
 
  private:
   std::vector<ListItem> items_;
